@@ -1,7 +1,7 @@
-From e45b17316b41ce458d1be953b6a65d1d16cb3972 Mon Sep 17 00:00:00 2001
+From 0fb8c7c1e320b28d034e495146c7ba8e8aba6413 Mon Sep 17 00:00:00 2001
 From: Masahito S <firelzrd@gmail.com>
 Date: Sat, 3 Oct 2026 01:16:59 +0900
-Subject: [PATCH 10/11] cpufreq: add Reflex Governor v0.4.0
+Subject: [PATCH 11/12] cpufreq: add Reflex Governor v0.4.0
 
 schedutil plus a measured fast path for rising load. Bursts that
 follow an idle reach speed within one scheduler tick instead of
@@ -111,10 +111,10 @@ index 6c7a39b7f..8e461d110 100644
  obj-$(CONFIG_CPUFREQ_DT)		+= cpufreq-dt.o
  obj-$(CONFIG_CPUFREQ_DT_RUST)		+= rcpufreq_dt.o
 diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
-index 54dde8419..44cd175de 100644
+index 4332cb114..3d9c3d730 100644
 --- a/drivers/cpufreq/cpufreq.c
 +++ b/drivers/cpufreq/cpufreq.c
-@@ -2045,6 +2045,7 @@ bool cpufreq_driver_test_flags(u16 flags)
+@@ -2096,6 +2096,7 @@ bool cpufreq_driver_test_flags(u16 flags)
  {
  	return !!(cpufreq_driver->flags & flags);
  }
@@ -122,7 +122,7 @@ index 54dde8419..44cd175de 100644
  
  /**
   * cpufreq_get_current_driver - Return the current driver's name.
-@@ -2252,6 +2253,7 @@ void cpufreq_driver_adjust_perf(struct cpufreq_policy *policy,
+@@ -2303,6 +2304,7 @@ void cpufreq_driver_adjust_perf(struct cpufreq_policy *policy,
  {
  	cpufreq_driver->adjust_perf(policy, min_perf, target_perf, max_perf, capacity);
  }
@@ -130,7 +130,7 @@ index 54dde8419..44cd175de 100644
  
  /**
   * cpufreq_driver_has_adjust_perf - Check "direct fast switch" callback.
-@@ -2263,6 +2265,7 @@ bool cpufreq_driver_has_adjust_perf(void)
+@@ -2314,6 +2316,7 @@ bool cpufreq_driver_has_adjust_perf(void)
  {
  	return !!cpufreq_driver->adjust_perf;
  }
@@ -1437,7 +1437,7 @@ index 14405a614..54b35e8b5 100644
 +}
 +EXPORT_SYMBOL_GPL(cpufreq_cpu_dl_bw_exceeded);
 diff --git a/kernel/sched/pelt.c b/kernel/sched/pelt.c
-index 779eb58a4..df03659eb 100644
+index 1df3b0ccb..c9b9b9767 100644
 --- a/kernel/sched/pelt.c
 +++ b/kernel/sched/pelt.c
 @@ -55,6 +55,21 @@ static u64 decay_load(u64 val, u64 n)
@@ -1463,7 +1463,7 @@ index 779eb58a4..df03659eb 100644
  {
  	u32 c1, c2, c3 = d3; /* y^0 == 1 */
 diff --git a/kernel/sched/syscalls.c b/kernel/sched/syscalls.c
-index a47e70232..c7b73b0aa 100644
+index 51c35a915..6eaa0d936 100644
 --- a/kernel/sched/syscalls.c
 +++ b/kernel/sched/syscalls.c
 @@ -182,6 +182,7 @@ int idle_cpu(int cpu)

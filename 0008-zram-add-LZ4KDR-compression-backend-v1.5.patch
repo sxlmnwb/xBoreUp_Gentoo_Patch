@@ -1,7 +1,7 @@
-From d69c0829019afbd43c936402dcbb123cf07472c8 Mon Sep 17 00:00:00 2001
+From ee71ff8724ad081d3c80b76a55f2c61824a93732 Mon Sep 17 00:00:00 2001
 From: Masahito S <firelzrd@gmail.com>
 Date: Fri, 6 Nov 2026 10:47:39 +0900
-Subject: [PATCH 08/11] zram: add LZ4KDR compression backend v1.5
+Subject: [PATCH 08/12] zram: add LZ4KDR compression backend v1.5
 
 LZ4KDR is a speed-tuned derivative of Huawei's LZ4KD, wire-compatible
 with the original decoder but with a reworked encoder search loop
