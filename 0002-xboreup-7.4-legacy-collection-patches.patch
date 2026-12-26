@@ -1,7 +1,7 @@
-From 1e545cd2a8589b57e8822eef1ebdb011ba4ff4de Mon Sep 17 00:00:00 2001
+From 6e1294af0ae30f9b7e9972da0be6b0aec632c47a Mon Sep 17 00:00:00 2001
 From: Salman Wahib <sxlmnwb.dev@gmail.com>
 Date: Tue, 22 Dec 2026 13:32:44 +0700
-Subject: [PATCH 02/12] xboreup: (7.3) legacy collection patches
+Subject: [PATCH 02/11] xboreup: (7.4) legacy collection patches
 
 * Remove '+' tag for git repo short version
 
@@ -11,10 +11,10 @@ Signed-off-by: Salman Wahib <sxlmnwb.dev@gmail.com>
  1 file changed, 1 deletion(-)
 
 diff --git a/scripts/setlocalversion b/scripts/setlocalversion
-index 28169d7e1..6ce26e123 100755
+index f264c2460..f4eee9574 100755
 --- a/scripts/setlocalversion
 +++ b/scripts/setlocalversion
-@@ -117,7 +117,6 @@ scm_version()
+@@ -116,7 +116,6 @@ scm_version()
  		# If only the short version is requested, don't bother
  		# running further git commands
  		if $short; then
@@ -23,5 +23,5 @@ index 28169d7e1..6ce26e123 100755
  		fi
  
 -- 
-2.56.1
+2.98.0
 

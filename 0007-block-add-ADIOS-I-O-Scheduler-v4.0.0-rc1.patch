@@ -1,7 +1,7 @@
-From ed3698eac7e043fe852c193200a3ade6bff65516 Mon Sep 17 00:00:00 2001
+From 3a11de962b5d863a9035bd9c4012073c2d357fdc Mon Sep 17 00:00:00 2001
 From: Masahito S <firelzrd@gmail.com>
 Date: Fri, 27 Nov 2026 00:25:07 +0900
-Subject: [PATCH 06/12] block: add ADIOS I/O Scheduler v4.0.0-rc1
+Subject: [PATCH 07/11] block: add ADIOS I/O Scheduler v4.0.0-rc1
 
 Adaptive Deadline I/O Scheduler for blk-mq block devices.
 Combines deadline scheduling with a learning-based cost model that
@@ -1804,5 +1804,5 @@ index 66edf1a57..5f9df78f6 100644
  }
  
 -- 
-2.56.1
+2.98.0
 

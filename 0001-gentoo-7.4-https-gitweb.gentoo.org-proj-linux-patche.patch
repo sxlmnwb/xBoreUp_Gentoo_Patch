@@ -1,7 +1,7 @@
-From f5425eb424acc2e96e5cfabc16f0b806e5bdc30d Mon Sep 17 00:00:00 2001
+From 4f67826813f074138f89e585d310ff7fcf19d21d Mon Sep 17 00:00:00 2001
 From: Mike Pagano <mpagano@gentoo.org>
-Date: Mon, 7 Dec 2026 21:29:03 +0700
-Subject: [PATCH 01/12] gentoo: (7.3)
+Date: Sat, 26 Dec 2026 12:40:07 +0700
+Subject: [PATCH 01/11] gentoo: (7.4)
  https://gitweb.gentoo.org/proj/linux-patches.git
 
 1510_fs-enable-link-security-restrictions-by-default.patch
@@ -24,8 +24,9 @@ Signed-off-by: Salman Wahib <sxlmnwb.dev@gmail.com>
  arch/sparc/mm/init_64.c                       |   6 +-
  arch/x86/kernel/cpu/amd.c                     |   6 +
  arch/x86/tools/Makefile                       |   5 +-
- distro/Kconfig                                | 170 ++++++++++++++++++
+ distro/Kconfig                                | 168 ++++++++++++++++++
  drivers/base/firmware_loader/main.c           |   5 +
+ drivers/cpufreq/Kconfig                       |   1 +
  .../net/wireless/mediatek/mt76/mt7921/mcu.c   |   3 +
  fs/namei.c                                    |   8 +-
  kernel/sys.c                                  |  10 +-
@@ -36,7 +37,7 @@ Signed-off-by: Salman Wahib <sxlmnwb.dev@gmail.com>
  scripts/kconfig/mconf.c                       |   9 +-
  tools/lib/bpf/Makefile                        |   7 +-
  tools/lib/bpf/elf.c                           |   8 +
- 16 files changed, 317 insertions(+), 17 deletions(-)
+ 17 files changed, 316 insertions(+), 17 deletions(-)
  create mode 100644 distro/Kconfig
 
 diff --git a/Kconfig b/Kconfig
@@ -50,7 +51,7 @@ index 307e58114..91aa4be3d 100644
 +
 +source "distro/Kconfig"
 diff --git a/arch/sparc/mm/init_64.c b/arch/sparc/mm/init_64.c
-index 103db4683..291408208 100644
+index 9bbccb5d2..d372c0374 100644
 --- a/arch/sparc/mm/init_64.c
 +++ b/arch/sparc/mm/init_64.c
 @@ -3003,11 +3003,11 @@ static inline resource_size_t compute_kern_paddr(void *addr)
@@ -69,7 +70,7 @@ index 103db4683..291408208 100644
  
  static int __init report_memory(void)
 diff --git a/arch/x86/kernel/cpu/amd.c b/arch/x86/kernel/cpu/amd.c
-index 0ad06dcc0..bebf29128 100644
+index 365bcbf56..8c6802634 100644
 --- a/arch/x86/kernel/cpu/amd.c
 +++ b/arch/x86/kernel/cpu/amd.c
 @@ -31,6 +31,8 @@
@@ -81,7 +82,7 @@ index 0ad06dcc0..bebf29128 100644
  #include "cpu.h"
  
  u16 invlpgb_count_max __ro_after_init = 1;
-@@ -1366,6 +1368,10 @@ static __init int print_s5_reset_status_mmio(void)
+@@ -1371,6 +1373,10 @@ static __init int print_s5_reset_status_mmio(void)
  	    cpu_feature_enabled(X86_FEATURE_HYPERVISOR))
  		return 0;
  
@@ -110,18 +111,16 @@ index 39a183fff..afd967bc4 100644
  relocs-objs	:= relocs_32.o relocs_64.o relocs_common.o
 diff --git a/distro/Kconfig b/distro/Kconfig
 new file mode 100644
-index 000000000..a420a25f0
+index 000000000..317edc668
 --- /dev/null
 +++ b/distro/Kconfig
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,168 @@
 +menu "Gentoo Linux"
 +
 +config GENTOO_LINUX
 +	bool "Gentoo Linux support"
 +
 +	default y
-+
-+	select CPU_FREQ_DEFAULT_GOV_SCHEDUTIL
 +
 +	help
 +		In order to boot Gentoo Linux a minimal set of config settings needs to
@@ -300,8 +299,20 @@ index 24213a0ea..16c4544e5 100644
  	if (ret <= 0) /* error or already assigned */
  		goto out;
  
+diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
+index edc129909..211cca6ce 100644
+--- a/drivers/cpufreq/Kconfig
++++ b/drivers/cpufreq/Kconfig
+@@ -36,6 +36,7 @@ config CPU_FREQ_STAT
+ 
+ choice
+ 	prompt "Default CPUFreq governor"
++	default CPU_FREQ_DEFAULT_GOV_SCHEDUTIL if GENTOO_LINUX && SMP
+ 	default CPU_FREQ_DEFAULT_GOV_USERSPACE if ARM_SA1110_CPUFREQ
+ 	default CPU_FREQ_DEFAULT_GOV_SCHEDUTIL if ARM64 || ARM
+ 	default CPU_FREQ_DEFAULT_GOV_SCHEDUTIL if (X86_INTEL_PSTATE || X86_AMD_PSTATE) && SMP
 diff --git a/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c b/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c
-index fec5205b3..7ce2abd21 100644
+index 25638c68c..b2006354e 100644
 --- a/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c
 +++ b/drivers/net/wireless/mediatek/mt76/mt7921/mcu.c
 @@ -495,6 +495,9 @@ static int mt7921_load_clc(struct mt792x_dev *dev, const char *fw_name)
@@ -315,10 +326,10 @@ index fec5205b3..7ce2abd21 100644
  		if (phy->clc[clc->idx])
  			continue;
 diff --git a/fs/namei.c b/fs/namei.c
-index 2f877ed84..19066c9d7 100644
+index cc46a2524..a2e71d4fe 100644
 --- a/fs/namei.c
 +++ b/fs/namei.c
-@@ -1207,10 +1207,10 @@ static inline void put_link(struct nameidata *nd)
+@@ -1212,10 +1212,10 @@ static inline void put_link(struct nameidata *nd)
  		path_put(&last->link);
  }
  
@@ -581,7 +592,7 @@ index 269fe21fc..5be3241bb 100644
  override CFLAGS += -fvisibility=hidden
  override CFLAGS += -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
 diff --git a/tools/lib/bpf/elf.c b/tools/lib/bpf/elf.c
-index fe136d025..83733a167 100644
+index 700c3911a..b4071a103 100644
 --- a/tools/lib/bpf/elf.c
 +++ b/tools/lib/bpf/elf.c
 @@ -369,6 +369,11 @@ long elf_find_func_offset(Elf *elf, const char *binary_path, const char *name)
@@ -607,5 +618,5 @@ index fe136d025..83733a167 100644
  struct symbol {
  	const char *name;
 -- 
-2.56.1
+2.98.0
 
